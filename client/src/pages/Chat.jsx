@@ -703,86 +703,88 @@ function Chat() {
   return (
     <div className="chat-page">
       {/* ── SIDEBAR ── */}
-      <aside className={`chat-sidebar ${showSidebar ? "" : "hidden"}`}>
-        <div className="sidebar-header">
-          <div className="sidebar-top-row">
-            <div className="sidebar-logo">
-              <div className="sidebar-logo-icon">💬</div>
-              <div className="sidebar-logo-name">JD<span>Chats</span></div>
+      <aside className={`chat-sidebar fixed inset-y-0 left-0 z-40 transform transition-transform duration-300 ease-in-out ${showSidebar ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0 lg:static lg:z-auto`}>
+        <div className="sidebar-header flex flex-col h-full">
+          <div className="sidebar-top-row flex items-center justify-between mb-4 p-4 lg:p-5 border-b border-border">
+            <div className="sidebar-logo flex items-center gap-3">
+              <div className="sidebar-logo-icon w-10 h-10 bg-gradient-to-br from-primary to-primary-light rounded-xl flex items-center justify-center text-xl shadow-glow flex-shrink-0">
+                💬
+              </div>
+              <div className="sidebar-logo-name text-xl font-bold tracking-tight text-text-primary hidden lg:block">
+                JD<span className="text-primary">Chats</span>
+              </div>
             </div>
-            <div className="sidebar-actions">
-              <button className="sidebar-icon-btn" onClick={() => setShowSearch(!showSearch)} title="Search users">
+            <div className="sidebar-actions flex gap-2">
+              <button className="sidebar-icon-btn w-10 h-10 rounded-full bg-transparent text-text-secondary hover:bg-bg-tertiary hover:text-primary transition-all flex items-center justify-center text-lg" onClick={() => setShowSearch(!showSearch)} title="Search users">
                 {showSearch ? "✕" : "🔍"}
               </button>
-              <button className="sidebar-icon-btn" onClick={() => setShowGroupModal(true)} title="Create group">
+              <button className="sidebar-icon-btn w-10 h-10 rounded-full bg-transparent text-text-secondary hover:bg-bg-tertiary hover:text-primary transition-all flex items-center justify-center text-lg" onClick={() => setShowGroupModal(true)} title="Create group">
                 👥
               </button>
-              <button className="sidebar-icon-btn" onClick={toggleTheme} title="Toggle theme">
+              <button className="sidebar-icon-btn w-10 h-10 rounded-full bg-transparent text-text-secondary hover:bg-bg-tertiary hover:text-primary transition-all flex items-center justify-center text-lg" onClick={toggleTheme} title="Toggle theme">
                 {theme === "dark" ? "☀️" : "🌙"}
               </button>
             </div>
           </div>
 
           {showSearch ? (
-            <div className="sidebar-search">
-              <span className="sidebar-search-icon">🔍</span>
+            <div className="sidebar-search relative px-4 mb-4">
+              <span className="sidebar-search-icon absolute left-4 top-1/2 -translate-y-1/2 text-text-muted text-base">🔍</span>
               <input
                 placeholder="Search users..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 autoFocus
+                className="w-full pl-10 pr-4 py-2.5 bg-bg-tertiary border border-transparent rounded-full text-text-primary text-sm focus:border-primary focus:shadow-[0_0_0_3px_var(--accent-glow)] outline-none placeholder:text-text-muted"
               />
             </div>
           ) : (
-            <div className="sidebar-user-info" style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 12px", background: "var(--bg-tertiary)", borderRadius: "var(--radius-md)", cursor: "pointer" }} onClick={() => navigate("/settings")}>
-              <div className="sidebar-avatar" style={{
-                width: 34, height: 34, borderRadius: "50%", background: getUserColor(user.id),
-                display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 700, color: "#fff", flexShrink: 0,
-              }}>
+            <div className="sidebar-user-info flex items-center gap-3 px-4 py-3 bg-bg-tertiary rounded-lg cursor-pointer mx-4 mb-4" onClick={() => navigate("/settings")}>
+              <div className="sidebar-avatar w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold text-white flex-shrink-0" style={{ background: getUserColor(user.id) }}>
                 {getInitials(user.name)}
               </div>
-              <span style={{ fontSize: 13, fontWeight: 600, flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                {user.name}
-              </span>
-              <span style={{ fontSize: 16 }}>⚙️</span>
+              <span className="text-sm font-semibold truncate text-text-primary">{user.name}</span>
+              <span className="text-lg">⚙️</span>
             </div>
           )}
-        </div>
 
-        <div className="sidebar-body">
-          {showSearch ? (
-            <div>
-              <div className="sidebar-section-title">Search Results</div>
-              {renderSearchResults()}
-            </div>
-          ) : (
-            <>
-              <div className="sidebar-section-title">Chats</div>
-              {conversations.length === 0 ? (
-                <LoadingSkeleton count={5} />
-              ) : (
-                renderConversations()
-              )}
-            </>
-          )}
+          <div className="sidebar-body flex-1 overflow-y-auto py-2">
+            {showSearch ? (
+              <div className="px-4">
+                <div className="sidebar-section-title text-xs font-semibold text-text-muted uppercase tracking-wider px-4 py-2">Search Results</div>
+                {renderSearchResults()}
+              </div>
+            ) : (
+              <>
+                <div className="sidebar-section-title text-xs font-semibold text-text-muted uppercase tracking-wider px-4 py-2">Chats</div>
+                {conversations.length === 0 ? (
+                  <LoadingSkeleton count={5} />
+                ) : (
+                  renderConversations()
+                )}
+              </>
+            )}
+          </div>
         </div>
+        
+        {/* Mobile close button overlay */}
+        <div className="lg:hidden fixed inset-0 bg-black/50 z-50" onClick={() => setShowSidebar(false)} />
       </aside>
 
       {/* ── MAIN CHAT AREA ── */}
-      <main className="chat-main">
+      <main className="chat-main flex-1 flex flex-col overflow-hidden bg-bg-primary lg:flex-1">
         {activeConversation ? (
           <>
             {/* Topbar */}
-            <div className="chat-topbar">
+            <div className="chat-topbar flex items-center gap-4 px-4 py-3 border-b border-border bg-bg-secondary flex-shrink-0 backdrop-blur-md lg:px-6">
               <button
-                className="sidebar-icon-btn"
+                className="sidebar-icon-btn w-10 h-10 rounded-full bg-transparent text-text-secondary hover:bg-bg-tertiary hover:text-primary transition-all flex items-center justify-center text-xl lg:hidden"
                 onClick={() => setShowSidebar(true)}
-                style={{ display: "none" }}
               >
                 ☰
               </button>
               <div
-                className="chat-topbar-avatar"
+                className="chat-topbar-avatar w-11 h-11 rounded-full flex items-center justify-center text-lg font-semibold text-white flex-shrink-0 cursor-pointer"
                 style={{ background: getConversationColor(activeConversation) }}
                 onClick={() => {
                   const other = getOtherUser(activeConversation);
@@ -790,17 +792,17 @@ function Chat() {
                 }}
               >
                 {getConversationAvatar(activeConversation) ? (
-                  <img src={getConversationAvatar(activeConversation)} alt="" />
+                  <img src={getConversationAvatar(activeConversation)} alt="" className="w-11 h-11 rounded-full object-cover" />
                 ) : (
                   getConversationInitials(activeConversation)
                 )}
               </div>
-              <div className="chat-topbar-info">
-                <h2>
+              <div className="chat-topbar-info flex-1 min-w-0">
+                <h2 className="text-base font-semibold flex items-center gap-2 text-text-primary truncate">
                   {getConversationName(activeConversation)}
-                  {isConversationMuted(activeConversation) && <span style={{ fontSize: 14 }}>🔇</span>}
+                  {isConversationMuted(activeConversation) && <span className="text-sm">🔇</span>}
                 </h2>
-                <p>
+                <p className="text-xs text-text-muted truncate">
                   {activeTypingUser
                     ? `${activeTypingUser} is typing...`
                     : (() => {
@@ -812,16 +814,16 @@ function Chat() {
                   }
                 </p>
               </div>
-              <div className="chat-topbar-actions">
+              <div className="chat-topbar-actions flex gap-1">
                 <button
-                  className="sidebar-icon-btn"
+                  className="sidebar-icon-btn w-10 h-10 rounded-full bg-transparent text-text-secondary hover:bg-bg-tertiary hover:text-primary transition-all flex items-center justify-center text-lg"
                   onClick={() => setShowMessageSearch(!showMessageSearch)}
                   title="Search messages"
                 >
                   🔍
                 </button>
                 <button
-                  className="sidebar-icon-btn"
+                  className="sidebar-icon-btn w-10 h-10 rounded-full bg-transparent text-text-secondary hover:bg-bg-tertiary hover:text-primary transition-all flex items-center justify-center text-lg"
                   onClick={() => pinConversation(activeConversation._id).then(() => {
                     setConversations((prev) => prev.map((c) =>
                       c._id === activeConversation._id ? { ...c, pinnedBy: isConversationPinned(c) ? (c.pinnedBy || []).filter((p) => p !== user.id) : [...(c.pinnedBy || []), user.id] } : c
@@ -832,7 +834,7 @@ function Chat() {
                   📌
                 </button>
                 <button
-                  className="sidebar-icon-btn"
+                  className="sidebar-icon-btn w-10 h-10 rounded-full bg-transparent text-text-secondary hover:bg-bg-tertiary hover:text-primary transition-all flex items-center justify-center text-lg"
                   onClick={() => archiveConversation(activeConversation._id).then(() => {
                     setConversations((prev) => prev.filter((c) => c._id !== activeConversation._id));
                     setActiveConversation(null);
@@ -846,28 +848,27 @@ function Chat() {
 
             {/* Message Search */}
             {showMessageSearch && (
-              <div style={{ padding: "12px 24px", borderBottom: "1px solid var(--border)", background: "var(--bg-secondary)" }}>
-                <div style={{ display: "flex", gap: 8 }}>
+              <div className="px-4 py-3 border-b border-border bg-bg-secondary lg:px-6">
+                <div className="flex gap-2">
                   <input
-                    className="form-input"
+                    className="form-input flex-1 py-2 px-4 bg-bg-tertiary border border-transparent rounded-full text-text-primary text-sm focus:border-primary focus:shadow-[0_0_0_3px_var(--accent-glow)] outline-none placeholder:text-text-muted"
                     placeholder="Search messages..."
                     value={messageSearchQuery}
                     onChange={(e) => setMessageSearchQuery(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && handleMessageSearch()}
-                    style={{ marginBottom: 0 }}
                   />
-                  <button className="btn-secondary" onClick={handleMessageSearch} style={{ flexShrink: 0 }}>Search</button>
+                  <button className="btn-secondary px-4 py-2 whitespace-nowrap" onClick={handleMessageSearch}>Search</button>
                 </div>
                 {messageSearchResults.length > 0 && (
-                  <div style={{ marginTop: 12, maxHeight: 200, overflowY: "auto" }}>
+                  <div className="mt-3 max-h-48 overflow-y-auto">
                     {messageSearchResults.map((msg) => (
-                      <div key={msg._id} className="search-msg-item" onClick={() => {
+                      <div key={msg._id} className="search-msg-item p-3 rounded-lg cursor-pointer transition-colors hover:bg-bg-tertiary" onClick={() => {
                         document.querySelector(`[data-msg-id="${msg._id}"]`)?.scrollIntoView({ behavior: "smooth" });
                         setShowMessageSearch(false);
                       }}>
-                        <div className="search-msg-sender">{msg.senderName}</div>
-                        <div className="search-msg-content">{msg.content}</div>
-                        <div className="search-msg-time">{formatTime(msg.createdAt)}</div>
+                        <div className="search-msg-sender text-xs font-semibold text-primary">{msg.senderName}</div>
+                        <div className="search-msg-content text-sm text-text-primary">{msg.content}</div>
+                        <div className="search-msg-time text-xs text-text-muted">{formatTime(msg.createdAt)}</div>
                       </div>
                     ))}
                   </div>
@@ -876,21 +877,21 @@ function Chat() {
             )}
 
             {/* Messages */}
-            <div className="messages-area" ref={messagesAreaRef} onScroll={(e) => {
+            <div className="messages-area flex-1 overflow-y-auto p-4 lg:p-6 space-y-1" ref={messagesAreaRef} onScroll={(e) => {
               if (e.target.scrollTop < 50 && hasMore && !loadingMore) {
                 handleLoadMore();
               }
             }}>
               {loadingMore && (
-                <div style={{ textAlign: "center", padding: 8 }}>
-                  <div className="spinner" style={{ width: 20, height: 20, borderWidth: 2, display: "inline-block" }} />
+                <div className="text-center py-2">
+                  <div className="spinner w-5 h-5 border-2 inline-block" />
                 </div>
               )}
               {messagesLoading ? (
                 <LoadingSkeleton count={6} type="messages" />
               ) : error ? (
-                <div className="messages-empty">
-                  <div className="empty-icon">⚠️</div>
+                <div className="messages-empty flex flex-col items-center justify-center text-text-muted gap-4 flex-1">
+                  <div className="empty-icon text-6xl opacity-50">⚠️</div>
                   <p>{error}</p>
                 </div>
               ) : (
@@ -900,12 +901,14 @@ function Chat() {
             </div>
 
             {/* Typing indicator */}
-            <div className="typing-indicator-wrap">
+            <div className="typing-indicator-wrap px-4 min-h-[28px] flex-shrink-0 lg:px-6">
               {activeTypingUser && (
-                <div className="typing-indicator">
+                <div className="typing-indicator inline-flex items-center gap-2 text-text-secondary text-sm italic">
                   <span>{activeTypingUser} is typing</span>
-                  <div className="typing-dots">
-                    <span /><span /><span />
+                  <div className="typing-dots flex gap-1">
+                    <span className="w-1.5 h-1.5 bg-primary rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                    <span className="w-1.5 h-1.5 bg-primary rounded-full animate-bounce" style={{ animationDelay: '200ms' }} />
+                    <span className="w-1.5 h-1.5 bg-primary rounded-full animate-bounce" style={{ animationDelay: '400ms' }} />
                   </div>
                 </div>
               )}
@@ -913,51 +916,51 @@ function Chat() {
 
             {/* Reply/Edit bar */}
             {replyingTo && (
-              <div className="reply-bar">
-                <div className="reply-bar-border" />
-                <div className="reply-bar-info">
-                  <div className="reply-bar-sender">Replying to {replyingTo.senderName || replyingTo.sender}</div>
-                  <div className="reply-bar-content">{replyingTo.content?.substring(0, 80)}</div>
+              <div className="reply-bar flex items-center gap-3 px-4 py-2 bg-bg-tertiary rounded-t-lg mb-2 lg:mx-6 lg:rounded-t-xl lg:mb-4">
+                <div className="reply-bar-border w-0.5 h-8 bg-primary rounded-full flex-shrink-0" />
+                <div className="reply-bar-info flex-1 min-w-0">
+                  <div className="reply-bar-sender font-semibold text-xs text-primary">Replying to {replyingTo.senderName || replyingTo.sender}</div>
+                  <div className="reply-bar-content text-xs text-text-muted truncate">{replyingTo.content?.substring(0, 80)}</div>
                 </div>
-                <button className="reply-bar-close" onClick={() => setReplyingTo(null)}>✕</button>
+                <button className="reply-bar-close w-7 h-7 rounded-full bg-transparent text-text-muted hover:bg-bg-hover hover:text-text-primary transition-all flex items-center justify-center" onClick={() => setReplyingTo(null)}>✕</button>
               </div>
             )}
 
             {editingMessage && (
-              <div className="reply-bar" style={{ background: "var(--accent-subtle)" }}>
-                <div className="reply-bar-border" style={{ background: "var(--accent)" }} />
-                <div className="reply-bar-info">
-                  <div className="reply-bar-sender" style={{ color: "var(--accent)" }}>Editing message</div>
+              <div className="reply-bar flex items-center gap-3 px-4 py-2 bg-primary-subtle rounded-t-lg mb-2 lg:mx-6 lg:rounded-t-xl lg:mb-4" style={{ background: "var(--accent-subtle)" }}>
+                <div className="reply-bar-border w-0.5 h-8 bg-primary rounded-full flex-shrink-0" style={{ background: "var(--accent)" }} />
+                <div className="reply-bar-info flex-1">
+                  <div className="reply-bar-sender font-semibold text-xs" style={{ color: "var(--accent)" }}>Editing message</div>
                 </div>
-                <button className="reply-bar-close" onClick={() => { setEditingMessage(null); setInputText(""); }}>✕</button>
+                <button className="reply-bar-close w-7 h-7 rounded-full bg-transparent text-text-muted hover:bg-bg-hover hover:text-text-primary transition-all flex items-center justify-center" onClick={() => { setEditingMessage(null); setInputText(""); }}>✕</button>
               </div>
             )}
 
             {/* Upload progress */}
             {uploading && (
-              <div className="upload-progress">
-                <span style={{ fontSize: 16 }}>📤</span>
-                <div className="upload-progress-bar">
-                  <div className="upload-progress-fill" style={{ width: `${uploadProgress || 50}%` }} />
+              <div className="upload-progress flex items-center gap-3 px-4 py-2 bg-bg-tertiary rounded-lg mb-2 lg:mx-6" style={{ background: "var(--bg-tertiary)", borderRadius: "var(--radius-md)" }}>
+                <span className="text-lg">📤</span>
+                <div className="upload-progress-bar flex-1 h-1.5 bg-bg-hover rounded-full overflow-hidden">
+                  <div className="upload-progress-fill h-full bg-primary rounded-full transition-all duration-300" style={{ width: `${uploadProgress || 50}%` }} />
                 </div>
-                <span className="upload-progress-text">Uploading...</span>
+                <span className="upload-progress-text text-xs text-text-muted whitespace-nowrap">Uploading...</span>
               </div>
             )}
 
             {/* Input bar */}
-            <div className="chat-input-bar">
-              <div className="chat-input-row">
-                <div className="chat-input-actions">
+            <div className="chat-input-bar p-4 border-t border-border bg-bg-secondary flex-shrink-0 lg:p-6">
+              <div className="chat-input-row flex items-end gap-2.5 bg-bg-card border-2 border-border rounded-3xl p-1.5 pl-4 transition-all focus-within:border-primary focus-within:shadow-[0_0_0_4px_var(--accent-glow)]">
+                <div className="chat-input-actions flex gap-1">
                   <button
-                    className="input-action-btn"
+                    className="input-action-btn w-10 h-10 rounded-full bg-transparent text-text-secondary hover:bg-bg-tertiary hover:text-primary transition-all flex items-center justify-center text-xl flex-shrink-0"
                     onClick={() => fileInputRef.current?.click()}
                     title="Attach file"
                   >
                     📎
                   </button>
-                  <div className="emoji-picker-wrap">
+                  <div className="emoji-picker-wrap relative">
                     <button
-                      className="input-action-btn"
+                      className="input-action-btn w-10 h-10 rounded-full bg-transparent text-text-secondary hover:bg-bg-tertiary hover:text-primary transition-all flex items-center justify-center text-xl"
                       onClick={() => setShowEmoji(!showEmoji)}
                       title="Emojis"
                     >
@@ -981,7 +984,8 @@ function Chat() {
                   onChange={handleInputChange}
                   onKeyDown={handleKeyDown}
                   rows={1}
-                  style={{ height: "auto", overflow: "hidden" }}
+                  className="flex-1 bg-transparent border-none outline-none text-text-primary text-base resize-none font-sans"
+                  style={{ height: "auto", overflow: "hidden", maxHeight: "120px", lineHeight: 1.5, padding: "6px 0" }}
                   onInput={(e) => {
                     e.target.style.height = "auto";
                     e.target.style.height = `${Math.min(e.target.scrollHeight, 120)}px`;
@@ -989,7 +993,7 @@ function Chat() {
                 />
 
                 <motion.button
-                  className="send-btn"
+                  className="send-btn w-11 h-11 rounded-full bg-gradient-to-br from-primary to-primary-light text-white flex items-center justify-center text-xl transition-all flex-shrink-0"
                   type="button"
                   onClick={handleSend}
                   disabled={!inputText.trim() && !uploading}
@@ -1011,19 +1015,20 @@ function Chat() {
           </>
         ) : (
           /* Welcome screen */
-          <div className="welcome-screen">
+          <div className="welcome-screen flex-1 flex flex-col items-center justify-center gap-5 p-8 text-center">
             <motion.div
-              className="welcome-icon"
+              className="welcome-icon w-24 h-24 bg-primary-subtle rounded-2xl flex items-center justify-center text-6xl lg:w-28 lg:h-28 lg:text-7xl"
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ type: "spring", stiffness: 200, damping: 15 }}
+              style={{ background: "var(--accent-subtle)" }}
             >
               💬
             </motion.div>
-            <h2>Welcome to JD-Chats</h2>
-            <p>Select a conversation or search for users to start chatting</p>
+            <h2 className="text-2xl font-bold text-text-primary lg:text-3xl">Welcome to JD-Chats</h2>
+            <p className="text-text-secondary text-base max-w-xs lg:text-lg">Select a conversation or search for users to start chatting</p>
             <motion.button
-              className="btn-primary"
+              className="btn-primary px-8 py-3 whitespace-nowrap"
               style={{ width: "auto", padding: "12px 32px" }}
               onClick={() => setShowSearch(true)}
               whileHover={{ scale: 1.02 }}
