@@ -702,6 +702,14 @@ function Chat() {
 
   return (
     <div className="chat-page">
+      {/* ── MOBILE SIDEBAR OVERLAY ── */}
+      {showSidebar && (
+        <div
+          className="fixed inset-0 bg-black/50 z-30 lg:hidden"
+          onClick={() => setShowSidebar(false)}
+        />
+      )}
+
       {/* ── SIDEBAR ── */}
       <aside className={`chat-sidebar fixed inset-y-0 left-0 z-40 transform transition-transform duration-300 ease-in-out ${showSidebar ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0 lg:static lg:z-auto`}>
         <div className="sidebar-header flex flex-col h-full">
@@ -766,9 +774,6 @@ function Chat() {
             )}
           </div>
         </div>
-        
-        {/* Mobile close button overlay */}
-        <div className="lg:hidden fixed inset-0 bg-black/50 z-50" onClick={() => setShowSidebar(false)} />
       </aside>
 
       {/* ── MAIN CHAT AREA ── */}
@@ -1016,6 +1021,13 @@ function Chat() {
         ) : (
           /* Welcome screen */
           <div className="welcome-screen flex-1 flex flex-col items-center justify-center gap-5 p-8 text-center">
+            <button
+              className="fixed top-4 left-4 z-20 w-10 h-10 rounded-full bg-bg-secondary border border-border text-text-secondary hover:bg-bg-tertiary hover:text-primary transition-all flex items-center justify-center text-xl shadow-md lg:hidden"
+              onClick={() => setShowSidebar(true)}
+              title="Open chats"
+            >
+              ☰
+            </button>
             <motion.div
               className="welcome-icon w-24 h-24 bg-primary-subtle rounded-2xl flex items-center justify-center text-6xl lg:w-28 lg:h-28 lg:text-7xl"
               initial={{ scale: 0 }}

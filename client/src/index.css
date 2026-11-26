@@ -1565,8 +1565,8 @@ body {
 }
 
 @media (max-width: 768px) {
-  :root { --sidebar-width: 100%; }
-  .chat-sidebar { width: 100%; }
+  :root { --sidebar-width: 85vw; }
+  .chat-sidebar { width: min(85vw, 340px); }
   .chat-sidebar.hidden { display: none; }
   .msg-group { max-width: 85%; }
   .messages-area { padding: 16px 16px 8px; }
